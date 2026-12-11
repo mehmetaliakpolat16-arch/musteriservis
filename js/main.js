@@ -1,4 +1,5 @@
-document.getElementById("yil").textContent = new Date().getFullYear();
+var yilEl = document.getElementById("yil");
+if (yilEl) yilEl.textContent = new Date().getFullYear();
 
 // Telefon tıklaması → dataLayer "arama_tiklama" (GTM eklendiğinde dönüşüm olarak kullanılır).
 // AntiClick yüklüyse ve ziyaretçiyi temiz onaylarsa gönderilir; kodla tetiklenen,
@@ -24,6 +25,11 @@ document.getElementById("yil").textContent = new Date().getFullYear();
   document.addEventListener("click", function (e) {
     var a = e.target.closest && e.target.closest("a[href]");
     if (!a || a.getAttribute("data-cf-trap") === "1") return;
-    if (a.getAttribute("href").toLowerCase().indexOf("tel:") === 0) pushClean({ event: "arama_tiklama" }, e);
+    if (a.getAttribute("href").toLowerCase().indexOf("tel:") !== 0) return;
+    pushClean({ event: "arama_tiklama" }, e);
+    // Google Ads dönüşümü: "Telefon tiklamasi - musteriservis" (yalnız gerçek kullanıcı tıklaması)
+    if (e.isTrusted && typeof window.gtag === "function") {
+      window.gtag("event", "conversion", { send_to: "AW-18551332361/x1qdCIzPtModEIm8-41F" });
+    }
   }, true);
 })();
